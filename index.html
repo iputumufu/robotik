@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Robot Universe</title>
+  <!-- Bootstrap 5 CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <style>
+    :root {
+      --primary-color: #00FF9D;
+      --secondary-color: #00B8FF;
+      --dark-bg: #0a0e17;
+      --text-light: #ECF0F1;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background: linear-gradient(135deg, #0a0e17 0%, #1a2434 100%);
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      color: var(--text-light);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Loading Screen Styles */
+    #loadingScreen {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(135deg, #0a0e17 0%, #1a2434 100%);
+      z-index: 9999;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      transition: all 0.8s ease;
+    }
+
+    .loading-container {
+      text-align: center;
+      width: 100%;
+      position: relative;
+      z-index: 10;
+    }
+
+    .robot-loader {
+      font-size: 5rem;
+      margin-bottom: 2rem;
+      animation: float 2s ease-in-out infinite;
+      background: linear-gradient(135deg, #00FF9D, #00B8FF);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .loading-percentage {
+      font-size: 3rem;
+      font-weight: 800;
+      color: #00FF9D;
+      text-shadow: 0 0 20px rgba(0, 255, 157, 0.7);
+      margin-bottom: 1rem;
+      font-family: 'Courier New', monospace;
+    }
+
+    .loading-text {
+      color: #ECF0F1;
+      font-size: 1.3rem;
+      font-weight: 600;
+      margin-bottom: 0.5rem;
+    }
+
+    .loading-subtext {
+      color: #BDC3C7;
+      font-size: 0.9rem;
+      margin-bottom: 2rem;
+    }
+
+    .progress {
+      height: 8px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 10px;
+      width: 40%;
+      margin: 0 auto;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .progress-bar {
+      background: linear-gradient(90deg, #00FF9D, #00B8FF);
+      border-radius: 10px;
+      transition: width 0.3s ease;
+    }
+
+    .tech-grid {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-image: 
+        linear-gradient(rgba(16, 88, 173, 0.1) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(16, 88, 173, 0.1) 1px, transparent 1px);
+      background-size: 40px 40px;
+      z-index: 0;
+    }
+
+    .binary-code {
+      position: absolute;
+      bottom: 15px;
+      width: 100%;
+      text-align: center;
+      color: rgba(0, 255, 157, 0.3);
+      font-family: monospace;
+      font-size: 0.6rem;
+    }
+
+    /* Home Screen Styles */
+    #homeScreen {
+      display: none; /* Awalnya disembunyikan */
+      opacity: 0;
+      transform: translateY(20px);
+      transition: all 0.8s ease;
+      min-height: 100vh;
+    }
+
+    .home-screen.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Navbar Styles */
+    .navbar {
+      background: rgba(10, 14, 23, 0.95) !important;
+      backdrop-filter: blur(15px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 1rem 0;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+    }
+
+    .navbar.scrolled {
+      padding: 0.7rem 0;
+      background: rgba(10, 14, 23, 0.98) !important;
+    }
+
+    .navbar-brand {
+      font-size: 1.5rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .navbar-brand i {
+      font-size: 1.7rem;
+      background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .nav-link {
+      color: var(--text-light) !important;
+      font-weight: 500;
+      padding: 0.5rem 1rem !important;
+      margin: 0 0.2rem;
+      border-radius: 8px;
+      transition: all 0.3s ease;
+    }
+
+    .nav-link:hover {
+      color: var(--primary-color) !important;
+      background: rgba(0, 255, 157, 0.1);
+      transform: translateY(-2px);
+    }
+
+    .nav-link.active {
+      color: var(--primary-color) !important;
+      background: rgba(0, 255, 157, 0.15);
+    }
+
+    .navbar-toggler {
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      padding: 0.4rem;
+      border-radius: 6px;
+    }
+
+    .navbar-toggler:focus {
+      box-shadow: 0 0 0 2px rgba(0, 255, 157, 0.3);
+    }
+
+    .navbar-toggler-icon {
+      background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3e%3cpath stroke='rgba%280, 255, 157, 0.8%29' stroke-linecap='round' stroke-miterlimit='10' stroke-width='2' d='M4 7h22M4 15h22M4 23h22'/%3e%3c/svg%3e");
+    }
+
+    /* Main Content Styles */
+    main {
+      padding-top: 100px;
+      min-height: 80vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .content-container {
+      text-align: center;
+      padding: 2rem;
+    }
+
+    h1 {
+      font-size: 3rem;
+      font-weight: 700;
+      background: linear-gradient(135deg, #00FF9D, #00B8FF);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 1rem;
+      text-shadow: 0 0 20px rgba(0, 255, 157, 0.3);
+    }
+
+    .subtitle {
+      font-size: 1.2rem;
+      color: #BDC3C7;
+      margin-bottom: 2rem;
+    }
+
+    /* Animations */
+    @keyframes float {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      50% { transform: translateY(-15px) rotate(3deg); }
+    }
+
+    .fade-out {
+      opacity: 0;
+      transform: scale(1.1);
+    }
+
+    /* Feature Cards */
+    .feature-card {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 15px;
+      padding: 2rem;
+      margin: 1rem 0;
+      text-align: center;
+      transition: all 0.3s ease;
+      backdrop-filter: blur(10px);
+    }
+    
+    .feature-card:hover {
+      transform: translateY(-5px);
+      border-color: #00FF9D;
+      box-shadow: 0 10px 25px rgba(0, 255, 157, 0.2);
+    }
+    
+    .feature-icon {
+      font-size: 2.5rem;
+      background: linear-gradient(135deg, #00FF9D, #00B8FF);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 1rem;
+    }
+    
+    .feature-card h3 {
+      color: #00FF9D;
+      margin-bottom: 1rem;
+    }
+    
+    .feature-card p {
+      color: #BDC3C7;
+    }
+
+    /* Mobile Responsive */
+    @media (max-width: 768px) {
+      .robot-loader {
+        font-size: 4rem;
+      }
+
+      .loading-percentage {
+        font-size: 2.5rem;
+      }
+
+      .loading-text {
+        font-size: 1.1rem;
+      }
+
+      .progress {
+        width: 70%;
+      }
+
+      h1 {
+        font-size: 2rem;
+      }
+
+      .subtitle {
+        font-size: 1rem;
+      }
+
+      main {
+        padding-top: 80px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div id="loadingScreen">
+    <div class="tech-grid"></div>
+    <div class="loading-container">
+      <div class="robot-loader">🤖</div>
+      <div class="loading-percentage" id="percentage">0%</div>
+      <div class="loading-text">INITIALIZING ROBOTIC SYSTEMS</div>
+      <div class="loading-subtext">Preparing your experience...</div>
+      
+      <div class="progress">
+        <div class="progress-bar" id="progressBar"></div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Pilihan 2: Loading Screen NON-AKTIF (Komentari yang atas, aktifkan yang ini) -->
+  <!--
+  <div id="loadingScreen" style="display: none;">
+  -->
+
+  <!-- Home Screen -->
+  <div>
+    <header>
+      <nav class="navbar navbar-expand-lg navbar-dark fixed-top">
+        <div class="container">
+          <a class="navbar-brand" href="#">
+            <i class="fas fa-robot"></i>
+            ROBOTIC TI
+          </a>
+
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarContent">
+            <span class="navbar-toggler-icon"></span>
+          </button>
+
+          <div class="collapse navbar-collapse" id="navbarContent">
+            <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+              <li class="nav-item">
+                <a class="nav-link active" href="#">Home</a>
+              </li>
+              <li class="nav-item">
+                <a class="nav-link" href="#">Pengurus</a>
+              </li>
+              <li class="nav-item">
+                <a class="nav-link" href="#">Robot</a>
+              </li>
+              <li class="nav-item">
+                <a class="nav-link" href="#">About</a>
+              </li>
+              <li class="nav-item">
+                <a class="nav-link" href="#">Contact</a>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </nav>
+    </header>
+
+    <main>
+      <div class="container">
+        <div class="content-container">
+          <h1>Selamat Datang di ROBOTIC TI</h1>
+          <p class="subtitle">Komunitas Robotika Teknologi Informasi - Inovasi Masa Depan</p>
+          <div class="row mt-5">
+            <div class="col-md-4">
+              <div class="feature-card">
+                <i class="fas fa-cogs feature-icon"></i>
+                <h3>Robot Engineering</h3>
+                <p>Desain dan pembuatan robot inovatif</p>
+              </div>
+            </div>
+            <div class="col-md-4">
+              <div class="feature-card">
+                <i class="fas fa-microchip feature-icon"></i>
+                <h3>AI Technology</h3>
+                <p>Kecerdasan buatan untuk robot masa depan</p>
+              </div>
+            </div>
+            <div class="col-md-4">
+              <div class="feature-card">
+                <i class="fas fa-users feature-icon"></i>
+                <h3>Komunitas</h3>
+                <p>Kolaborasi dan pembelajaran bersama</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <footer class="text-center py-4 mt-5">
+      <div class="container">
+        <p>&copy; 2024 ROBOTIC TI. All rights reserved.</p>
+      </div>
+    </footer>
+  </div>
+
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  
+  <script>
+    // Cek apakah loading screen ada dan visible
+    const loadingScreen = document.getElementById('loadingScreen');
+    const homeScreen = document.getElementById('homeScreen');
+
+    if (loadingScreen && loadingScreen.style.display !== 'none') {
+      // Loading screen AKTIF - jalankan animasi loading
+      let percentage = 0;
+      const percentageElement = document.getElementById('percentage');
+      const progressBar = document.getElementById('progressBar');
+      const binaryCodeElement = document.getElementById('binaryCode');
+
+      const loadingInterval = setInterval(() => {
+        percentage += Math.random() * 5;
+        
+        if (percentage >= 100) {
+          percentage = 100;
+          clearInterval(loadingInterval);
+          
+          // Complete loading and transition to home screen
+          setTimeout(() => {
+            // Add fade-out effect to loading screen
+            loadingScreen.classList.add('fade-out');
+            
+            // After fade-out animation completes, show home screen
+            setTimeout(() => {
+              loadingScreen.style.display = 'none';
+              homeScreen.style.display = 'block';
+              setTimeout(() => {
+                homeScreen.classList.add('show');
+              }, 50);
+            }, 800);
+          }, 300);
+        }
+        
+  
+        if (percentageElement) {
+          percentageElement.textContent = Math.floor(percentage) + '%';
+        }
+        if (progressBar) {
+          progressBar.style.width = percentage + '%';
+        }
+        
+ 
+        if (binaryCodeElement && Math.random() > 0.7) {
+          binaryCodeElement.textContent = generateBinaryCode();
+        }
+      }, 150);
+    } else {
+
+      homeScreen.style.display = 'block';
+      homeScreen.classList.add('show');
+    }
+    
+    function generateBinaryCode() {
+      const length = 40 + Math.floor(Math.random() * 30);
+      let binary = '';
+      for (let i = 0; i < length; i++) {
+        binary += Math.random() > 0.5 ? '1' : '0';
+        if ((i + 1) % 8 === 0 && i < length - 1) {
+          binary += ' ';
+        }
+      }
+      return binary;
+    }
+
+
+    window.addEventListener('scroll', function() {
+      const navbar = document.querySelector('.navbar');
+      
+      if (window.scrollY > 50) {
+        navbar.classList.add('scrolled');
+      } else {
+        navbar.classList.remove('scrolled');
+      }
+    });
+
+
+    document.addEventListener('dblclick', function() {
+      if (loadingScreen && loadingScreen.style.display !== 'none') {
+        loadingScreen.style.display = 'flex';
+        homeScreen.classList.remove('show');
+        homeScreen.style.display = 'none';
+        loadingScreen.classList.remove('fade-out');
+        
+        // Reset and restart loading
+        percentage = 0;
+        const percentageElement = document.getElementById('percentage');
+        const progressBar = document.getElementById('progressBar');
+        
+        if (percentageElement) percentageElement.textContent = '0%';
+        if (progressBar) progressBar.style.width = '0%';
+        
+        const newLoadingInterval = setInterval(() => {
+          percentage += Math.random() * 5;
+          
+          if (percentage >= 100) {
+            percentage = 100;
+            clearInterval(newLoadingInterval);
+            
+            setTimeout(() => {
+              loadingScreen.classList.add('fade-out');
+              
+              setTimeout(() => {
+                loadingScreen.style.display = 'none';
+                homeScreen.style.display = 'block';
+                setTimeout(() => {
+                  homeScreen.classList.add('show');
+                }, 50);
+              }, 800);
+            }, 300);
+          }
+          
+          if (percentageElement) percentageElement.textContent = Math.floor(percentage) + '%';
+          if (progressBar) progressBar.style.width = percentage + '%';
+        }, 150);
+      }
+    });
+  </script>
+</body>
+</html>
